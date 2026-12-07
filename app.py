@@ -2,6 +2,12 @@
 import streamlit as st
 import pandas as pd
 
+st.set_page_config(
+    page_title="Conversational Product Finder",
+    page_icon="🛒",
+    layout="wide",
+)
+
 from search_core import ProductSearchEngine
 from chat_logic import build_chat_response
 from gemini_logic import build_gemini_answer
@@ -31,11 +37,6 @@ def init_state():
 init_state()
 engine: ProductSearchEngine = st.session_state["engine"]
 
-st.set_page_config(
-    page_title="Conversational Product Finder",
-    page_icon="🛒",
-    layout="wide",
-)
 
 st.title("🛒 Conversational Product Finder for E‑commerce")
 
