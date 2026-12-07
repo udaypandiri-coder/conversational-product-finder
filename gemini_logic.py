@@ -114,15 +114,35 @@ Format:
 - Use headings like: ### Product 1: <title>
 """
 
-    # Load correct model based on SDK version
-    model = _load_model()
+    
+    # Load Gemini model and generate a response with timeout
+    try:
+        model = _load_model()
 
-    # New API (GenerativeModel)
-    if hasattr(model, "generate_content"):
-        response = model.generate_content(prompt)
-        text = getattr(response, "text", None)
-        return text.strip() if text else "Gemini could not generate a detailed answer."
+        if hasattr(model, "generate_content"):
+            response = model.generate_content(
+                prompt,
+                request_options={"timeout": 30}
+            )
 
-    # Old API fallback
-    response = model(prompt)
-    return response.text.strip()
+            generated_text = getattr(response, "text", None)
+
+            if generated_text and generated_text.strip():
+                return generated_text.strip()
+
+            return (
+                "I found matching products in the catalog, "
+                "but Gemini could not generate a recommendation. "
+                "Please review the product results below."
+            )
+
+        response = model(prompt)
+        return response.text.strip()
+
+    except Exception as e:
+        return (
+            "I found matching products in the catalog, but "
+            "Gemini is temporarily unavailable or taking too long. "
+            "Please review the product results below and try again. "
+            f"Error type: {type(e).__name__}"
+        )
