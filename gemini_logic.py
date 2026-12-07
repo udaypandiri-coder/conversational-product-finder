@@ -1,16 +1,18 @@
 # gemini_logic.py
 import os
-from typing import Dict, Any
-
-from dotenv import load_dotenv
+import streamlit as st
 import google.generativeai as genai
-import pandas as pd
+from dotenv import load_dotenv
 
-# ========== LOAD API KEY ==========
 load_dotenv()
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+try:
+    GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
+except (KeyError, FileNotFoundError):
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
 if not GEMINI_API_KEY:
-    raise ValueError("GEMINI_API_KEY missing in .env (GEMINI_API_KEY=...)")
+    raise ValueError("Gemini API key is missing")
 
 genai.configure(api_key=GEMINI_API_KEY)
 
